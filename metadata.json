@@ -1,0 +1,6 @@
+{
+  "name": "Philippine Republic Roleplay — Department of Justice",
+  "description": "Official PRRP Workstation and Department of Justice Portal featuring the PRRP Criminal Code, Chain of Command, CIDG Investigative Reporting, Regional Trial Court Docket, and Supreme Court Elevation System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

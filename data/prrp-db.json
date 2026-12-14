@@ -1,0 +1,238 @@
+{
+  "users": [
+    {
+      "id": "usr-c3e6f862-3106-4827-a293-2c60e6cad7be",
+      "username": "fds",
+      "displayName": "ddfsa",
+      "badgeId": "DOJ-ADM-001",
+      "role": "CITIZEN",
+      "department": "Public Citizen Portal",
+      "discordHandle": "asdas",
+      "createdAt": "2026-12-02T10:01:36.549Z",
+      "passwordSalt": "6a41e599a0756fb29886daf5905cd762",
+      "passwordHash": "588edaf9b4ffecba2e2f612b8476522d16557c508ac69a1c904ac82b5c434a272b80f2c227e39fcce9d8c20b80be4f2b079f178c536ba9165eb41bdc60ff84c2"
+    },
+    {
+      "id": "usr-3438f9ab-fc3c-47b8-8470-845aff774166",
+      "username": "citizen_guest",
+      "displayName": "Juan Dela Cruz",
+      "badgeId": "CIT-1042",
+      "role": "CITIZEN",
+      "department": "Public Citizen Portal",
+      "discordHandle": "@juan.prrp",
+      "createdAt": "2026-12-02T10:01:36.549Z",
+      "passwordSalt": "7049279ff10b04852ca23d4a3535a84a",
+      "passwordHash": "c08a755f01147091697e23d9b37317bbcd62b032b60390cb8a87790888ad2993bc3d2f667d9d68e90a5e69ec05f3d144e230a91ddd75ce7c564aef1a0b33f38c"
+    },
+    {
+      "id": "usr-01c375ff-a604-4341-a782-2b925ab01bd3",
+      "username": "sda",
+      "displayName": "sda",
+      "badgeId": "DOJ-6120",
+      "role": "CITIZEN",
+      "department": "Public Citizen Portal",
+      "discordHandle": "@sda.prrp",
+      "createdAt": "2026-12-02T10:15:53.835Z",
+      "passwordSalt": "ba1eaf1e076770851d442577623bd743",
+      "passwordHash": "22e45d123d9272067ce45c03e14d5545c7c625cb31f08c1f410191be65f7ebd1ca4e22be3a3ac1e9bb66cb8e7a49719d0ee3f6d94755e92e0cbbd7cfabca4a3b"
+    },
+    {
+      "id": "usr-c78779fe-8e57-410e-a8d0-1bf229cc4750",
+      "username": "gege",
+      "displayName": "gege",
+      "badgeId": "CIDG-1167",
+      "role": "CITIZEN",
+      "department": "Public Citizen Portal",
+      "discordHandle": "@gege.prrp",
+      "createdAt": "2026-12-02T10:18:25.196Z",
+      "passwordSalt": "753184d6806c164b6674f7a14107f49d",
+      "passwordHash": "56550f21360395d71b425906275f71ac8ca12972107a07a0584875470fb8a96a7dc9986823956e01d03da18686cfdaca75c64452cd0630b86095ebeb5e538030"
+    },
+    {
+      "id": "usr-4cc4b7c2-90c2-40d3-90a3-74d2b78130fc",
+      "username": "doj#prrp",
+      "displayName": "Sec. Isko Moreno",
+      "badgeId": "DOJ-SC-001",
+      "role": "DOJ",
+      "department": "Department of Justice — National Prosecution Service",
+      "discordHandle": "@isko.moreno.prrp",
+      "createdAt": "2026-12-05T20:03:02.543Z",
+      "passwordSalt": "6ae9489c79bfd1d0ae4e57cfa5361601",
+      "passwordHash": "34b1f8e1c4759462a03191d8b0e5db277142a02c537b9c8f10845ccd3ae84ac191eea92675171b22d33f13062df066fde3d5ccad8add492d1257f04f5e1162f6"
+    },
+    {
+      "id": "usr-d6e36a78-645f-4dcc-9475-121e940bc7de",
+      "username": "rtc#prrp",
+      "displayName": "PJ Gems Defensor",
+      "badgeId": "RTC-NCR-001",
+      "role": "RTC",
+      "department": "Regional Trial Court (RTC)",
+      "discordHandle": "@pj.gems.defensor.prrp",
+      "createdAt": "2026-12-05T20:03:02.543Z",
+      "passwordSalt": "500970b1e050cb88f7a12d8eccbdf6f4",
+      "passwordHash": "ecfcf308fa02e59607a86009020a1b9698ce522e761ee236b2938632367add21c433bf66ce2d1b2b898d0f22a0a70cba6668bf43f888867ea729d30b03cfe96a"
+    },
+    {
+      "id": "usr-8723948c-11e3-4f03-b550-784270f80c97",
+      "username": "cidg#prrp",
+      "displayName": "CIDG Command Officer",
+      "badgeId": "CIDG-001",
+      "role": "CIDG",
+      "department": "Criminal Investigation and Detection Group (CIDG)",
+      "discordHandle": "@cidg.prrp",
+      "createdAt": "2026-12-05T20:03:02.543Z",
+      "passwordSalt": "3a98a906938c6da90359f8eb5a5ba61e",
+      "passwordHash": "4a086d6a972881c4fba42dacccc4a79d8cfe57b62dcd68d371767858626a11baa6281d879d7dd6cf544eeabbfedaa2412e31f636a8a52b39d3c85b1f7e2b9ec0"
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-seed-001",
+      "docketNumber": "PRRP-2026-0104",
+      "title": "People of PRRP vs. Former Customs Liaison Officer D. Morales",
+      "respondent": "D. Morales (Bureau Liaison)",
+      "incidentDate": "2026-11-18",
+      "incidentLocation": "Manila Port District, PRRP",
+      "citedSections": [
+        "Section 23",
+        "Section 25",
+        "Section 44"
+      ],
+      "cidgOfficerName": "Dir. K. Bautista",
+      "cidgOfficerId": "CIDG-001",
+      "cidgPaperTitle": "CIDG Final Investigative Report No. 2026-104 (Bribery & Record Manipulation)",
+      "cidgReportBody": "Following a verified audit and sworn witness depositions, CIDG investigators documented unauthorized alteration of clearance logs and solicitation of improper consideration in exchange for expedited cargo release.",
+      "evidenceSummary": "Certified audit trail logs (Exhibits A-1 to A-4), sworn affidavit of two port inspectors, and timestamped registry discrepancy report.",
+      "initialDestination": "RTC",
+      "stage": "ELEVATED_TO_SUPREME_COURT",
+      "rtcJudgeName": "Hon. Judge M. Villanueva",
+      "rtcPaperTitle": "RTC Order of Elevation & Certified Trial Record (Branch IV)",
+      "rtcResolutionNotes": "Regional Trial Court finds probable cause and questions of constitutional public trust under Book III Title V. Certified trial record elevated to the Supreme Court En Banc for appellate review.",
+      "createdAt": "2026-11-27T09:59:55.290Z",
+      "updatedAt": "2026-11-30T09:59:55.290Z",
+      "timeline": [
+        {
+          "id": "tl-1",
+          "timestamp": "2026-11-27T09:59:55.290Z",
+          "actorName": "Dir. K. Bautista",
+          "actorRole": "CIDG",
+          "agency": "CIDG",
+          "action": "Submitted Investigative Report to Regional Trial Court",
+          "paperTitle": "CIDG Final Investigative Report No. 2026-104",
+          "notes": "Filed directly at RTC docket per anti-bypassing judicial procedure."
+        },
+        {
+          "id": "tl-2",
+          "timestamp": "2026-11-30T09:59:55.290Z",
+          "actorName": "Hon. Judge M. Villanueva",
+          "actorRole": "RTC",
+          "agency": "Regional Trial Court",
+          "action": "Elevated Case Paper to Supreme Court",
+          "paperTitle": "RTC Order of Elevation & Certified Trial Record (Branch IV)",
+          "notes": "Elevated after RTC preliminary & trial review for Supreme Court disposition."
+        }
+      ]
+    },
+    {
+      "id": "case-seed-002",
+      "docketNumber": "PRRP-2026-0112",
+      "title": "In Re: Unauthorized Access to Municipal Registry Terminal",
+      "respondent": "J. Corpuz (External Contractor)",
+      "incidentDate": "2026-11-26",
+      "incidentLocation": "Quezon Civic Hall, PRRP",
+      "citedSections": [
+        "Section 37",
+        "Section 42"
+      ],
+      "cidgOfficerName": "Agent L. Soriano",
+      "cidgOfficerId": "CIDG-014",
+      "cidgPaperTitle": "CIDG Case Brief No. 2026-112 (Digital Platform Intrusion)",
+      "cidgReportBody": "Respondent accessed a restricted government terminal using revoked credentials after contract termination. Evidence preserved in accordance with Section 41.",
+      "evidenceSummary": "Terminal access ledger, badge entry timestamps, and IT security verification memo.",
+      "initialDestination": "RTC",
+      "stage": "FILED_AT_RTC",
+      "createdAt": "2026-11-30T09:59:55.290Z",
+      "updatedAt": "2026-12-02T09:59:55.290Z",
+      "timeline": [
+        {
+          "id": "tl-3",
+          "timestamp": "2026-11-30T09:59:55.290Z",
+          "actorName": "Agent L. Soriano",
+          "actorRole": "CIDG",
+          "agency": "CIDG",
+          "action": "Submitted Investigative Paper to Regional Trial Court",
+          "paperTitle": "CIDG Case Brief No. 2026-112 (Digital Platform Intrusion)",
+          "notes": "Awaiting Regional Trial Court judicial action or elevation."
+        }
+      ]
+    }
+  ],
+  "inquiries": [],
+  "rtcOrders": [
+    {
+      "id": "order-seed-calendar-001",
+      "orderType": "COURT_CALENDAR",
+      "documentTitle": "Court Calendar — 05 December 2026",
+      "countryLine": "Philippine Republic Roleplay",
+      "departmentLine": "Department of Justice",
+      "regionLine": "National Capital Judicial Region",
+      "caseNumber": "26-0002-1",
+      "plaintiff": "People of the Republic of PRRP",
+      "accusedOrRespondent": "DON PABLO",
+      "violationFor": "Participation in the Planning, Distribution of the Robbed Money, Possession of a Firearm, Prior Knowledge and Participation",
+      "presidingJudgeHeader": "HON. GEMS DEFENSOR",
+      "presidingJudgeSubtitle": "Presiding Judge",
+      "calendarDateTime": "05 December 2026, Sunday, 10:30 PM",
+      "calendarRows": [
+        {
+          "id": "cal-row-1",
+          "rowNumber": "1",
+          "criminalCaseNo": "Criminal Case No.: 26-0002-1",
+          "caseTitle": "PP vs. DON PABLO",
+          "forCharge": "Participation in the Planning, Distribution of the Robbed Money, Possession of a Firearm, Prior Knowledge and Participation",
+          "prosecutorName": "Atty. Azrael Mondragon",
+          "prosecutorRole": "Prosecutor",
+          "defenseName": "N/A",
+          "defenseRole": "For the accused",
+          "proceedingsType": "Pre-Trial",
+          "scheduleText": "December 06, 2026 — 8:00 PM"
+        }
+      ],
+      "signed": false,
+      "signatureRotation": 0,
+      "signerName": "HON. GEMS DEFENSOR",
+      "signerTitle": "Presiding Judge",
+      "createdBy": "PJ Gems Defensor",
+      "createdAt": "2026-12-08T13:08:42.708Z",
+      "updatedAt": "2026-12-09T13:08:42.707Z"
+    },
+    {
+      "id": "order-seed-warrant-001",
+      "orderType": "WARRANT_OF_ARREST",
+      "documentTitle": "Warrant of Arrest — Criminal Case No. 26-0000-0",
+      "countryLine": "Philippine Republic Roleplay",
+      "departmentLine": "Department of Justice",
+      "regionLine": "National Capital Judicial Region",
+      "caseNumber": "26-0000-0",
+      "plaintiff": "People of the Republic of PRRP",
+      "accusedOrRespondent": "D. Morales",
+      "violationFor": "Bribery & Official Record Manipulation",
+      "arrestName": "D. MORALES",
+      "arrestAddress": "Manila Port District, Metro Manila",
+      "crimesList": "Bribery and Falsification of Official Clearance Logs",
+      "bailStatus": "NO BAIL",
+      "issuanceDate": "05 December 2026",
+      "signed": true,
+      "signatureRotation": 0,
+      "signerName": "PJ Gems Defensor",
+      "signerTitle": "Judge",
+      "createdBy": "PJ Gems Defensor",
+      "createdAt": "2026-12-08T13:08:42.708Z",
+      "updatedAt": "2026-12-08T13:08:42.708Z"
+    }
+  ],
+  "security": {
+    "bannedDevices": [],
+    "incidents": []
+  }
+}
