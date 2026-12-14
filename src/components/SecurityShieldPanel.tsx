@@ -14,7 +14,13 @@ import type {
   PublicUser,
   SecurityOverviewResponse,
 } from '../types.ts';
-import { apiFetch, formatTimestamp } from '../utils/api.ts';
+import { formatTimestamp } from '../utils/api.ts';
+import {
+  localGetSecurityOverview,
+  localManualBanDevice,
+  localMarkSecurityEmailed,
+  localUnbanDevice,
+} from '../utils/localDb.ts';
 
 const OWNER_SECURITY_EMAIL = 'gemsonmangaba831@gmail.com';
 
@@ -87,7 +93,7 @@ export const SecurityShieldPanel: React.FC<SecurityShieldPanelProps> = ({ user, 
   const loadOverview = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiFetch<SecurityOverviewResponse>('/api/security/overview', { token });
+      const res = await localGetSecurityOverview(token);
       setOverview(res);
     } catch (err) {
       setStatusMsg({
@@ -133,11 +139,7 @@ export const SecurityShieldPanel: React.FC<SecurityShieldPanelProps> = ({ user, 
 
     if (isOwnerAdmin) {
       try {
-        await apiFetch('/api/security/mark-emailed', {
-          method: 'POST',
-          token,
-          body: {},
-        });
+        await localMarkSecurityEmailed(token);
         await loadOverview();
       } catch {
         // non-fatal
@@ -151,14 +153,10 @@ export const SecurityShieldPanel: React.FC<SecurityShieldPanelProps> = ({ user, 
     setBanBusy(true);
     setStatusMsg(null);
     try {
-      await apiFetch('/api/security/ban', {
-        method: 'POST',
-        token,
-        body: {
-          deviceId: banDeviceId,
-          ipAddress: banIp,
-          reason: banReason,
-        },
+      await localManualBanDevice(token, {
+        deviceId: banDeviceId,
+        ipAddress: banIp,
+        reason: banReason,
       });
       setBanDeviceId('');
       setBanIp('');
@@ -180,10 +178,7 @@ export const SecurityShieldPanel: React.FC<SecurityShieldPanelProps> = ({ user, 
     setUnbanBusy(true);
     setStatusMsg(null);
     try {
-      await apiFetch(`/api/security/unban/${confirmUnbanTarget.id}`, {
-        method: 'POST',
-        token,
-      });
+      await localUnbanDevice(token, confirmUnbanTarget.id);
       setConfirmUnbanTarget(null);
       setStatusMsg({ type: 'ok', text: 'Device ban lifted.' });
       await loadOverview();

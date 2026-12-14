@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ShieldAlert, FileCheck2, Lock, RotateCcw, Eye, Download, Search } from 'lucide-react';
 import type { CaseRecord, PublicUser } from '../types.ts';
-import { apiFetch, formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import { formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import { localCidgResubmitCase } from '../utils/localDb.ts';
 import { downloadCaseRecordJpeg, downloadCaseRecordText } from '../utils/caseExport.ts';
 import { filterCasesByQuery } from '../utils/legalAnalyzer.ts';
 import { NewCaseForm } from './NewCaseForm.tsx';
@@ -59,13 +60,9 @@ export const CidgApp: React.FC<CidgAppProps> = ({
     setFeedback(null);
     setSubmitting(true);
     try {
-      await apiFetch(`/api/cases/${caseId}/cidg-resubmit`, {
-        method: 'POST',
-        token,
-        body: {
-          cidgReportBody: remandBody,
-          destination: remandDest,
-        },
+      await localCidgResubmitCase(token, caseId, {
+        cidgReportBody: remandBody,
+        destination: remandDest,
       });
       setRemandId(null);
       setRemandBody('');

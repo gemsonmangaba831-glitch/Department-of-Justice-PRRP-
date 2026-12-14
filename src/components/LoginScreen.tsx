@@ -9,8 +9,14 @@ import {
   Ban,
   KeyRound,
 } from 'lucide-react';
-import type { PublicUser, SecurityIncidentCategory, UserRole } from '../types.ts';
-import { apiFetch, formatTimestamp } from '../utils/api.ts';
+import type { PublicUser, UserRole } from '../types.ts';
+import { formatTimestamp } from '../utils/api.ts';
+import {
+  localAuthLogin,
+  localAuthRegister,
+  localGetLoginStatus,
+  localOwnerAccess,
+} from '../utils/localDb.ts';
 import {
   clearCachedDeviceBanReceipt,
   getCachedDeviceBanReceipt,
@@ -29,7 +35,7 @@ interface LoginScreenProps {
   onBanCleared?: () => void;
 }
 
-type LoginRoleOption = 'AUTO' | Exclude<UserRole, 'ADMIN'>;
+type LoginRoleOption = 'AUTO' | UserRole;
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onAuthenticated,
@@ -71,28 +77,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     let active = true;
     const checkStatus = async () => {
       try {
-        const [deviceStatus, ownerStatus] = await Promise.all([
-          apiFetch<{
-            banned: boolean;
-            ownerEmail?: string;
-            banRecord?: {
-              id: string;
-              category: SecurityIncidentCategory;
-              reason: string;
-              bannedAt: string;
-            };
-          }>('/api/security/device-status'),
-          apiFetch<{ ownerEmail: string; claimed: boolean }>('/api/security/owner-status'),
-        ]);
+        const status = await localGetLoginStatus();
         if (!active) return;
-        setOwnerClaimed(ownerStatus.claimed);
-        if (deviceStatus.banned && deviceStatus.banRecord) {
+        setOwnerClaimed(status.ownerClaimed);
+        if (status.banned && status.banRecord) {
           const receipt: DeviceBanNotice = {
-            id: deviceStatus.banRecord.id,
-            category: deviceStatus.banRecord.category,
-            reason: deviceStatus.banRecord.reason,
-            bannedAt: deviceStatus.banRecord.bannedAt,
-            ownerEmail: deviceStatus.ownerEmail || OWNER_SECURITY_EMAIL,
+            id: status.banRecord.id,
+            category: status.banRecord.category,
+            reason: status.banRecord.reason,
+            bannedAt: status.banRecord.bannedAt,
+            ownerEmail: status.ownerEmail || OWNER_SECURITY_EMAIL,
           };
           setBanNotice(receipt);
           setCachedDeviceBanReceipt(receipt);
@@ -102,7 +96,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           onBanCleared?.();
         }
       } catch {
-        // Keep cached state if offline
+        // Keep cached state if storage unavailable
       }
     };
     void checkStatus();
@@ -132,13 +126,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setError(null);
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ token: string; user: PublicUser }>('/api/auth/login', {
-        method: 'POST',
-        body: {
-          username,
-          password,
-          requestedRole: loginRole === 'AUTO' ? undefined : loginRole,
-        },
+      const res = await localAuthLogin({
+        username,
+        password,
+        requestedRole: loginRole === 'AUTO' ? undefined : loginRole,
       });
       onAuthenticated(res.token, res.user);
     } catch (err) {
@@ -155,9 +146,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setError(null);
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ token: string; user: PublicUser }>('/api/auth/register', {
-        method: 'POST',
-        body: { username, department, password },
+      const res = await localAuthRegister({
+        username,
+        department,
+        password,
       });
       onAuthenticated(res.token, res.user);
     } catch (err) {
@@ -174,13 +166,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setError(null);
     setOwnerBusy(true);
     try {
-      const endpoint = ownerClaimed ? '/api/security/owner-login' : '/api/security/owner-claim';
-      const res = await apiFetch<{ token: string; user: PublicUser }>(endpoint, {
-        method: 'POST',
-        body: {
-          email: ownerEmailInput,
-          password: ownerPasswordInput,
-        },
+      const res = await localOwnerAccess({
+        email: ownerEmailInput,
+        password: ownerPasswordInput,
       });
       onAuthenticated(res.token, res.user);
     } catch (err) {
@@ -485,6 +473,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                         className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#132B5B]"
                       >
                         <option value="AUTO">Automatic (Based on Verified Account Credentials)</option>
+                        <option value="ADMIN">System Administrator / Security Owner</option>
                         <option value="DOJ">DOJ Prosecutor (Requires Official DOJ Credentials)</option>
                         <option value="SUPREME_COURT">Supreme Court Justice (Requires Official DOJ/SC Credentials)</option>
                         <option value="RTC">Regional Trial Court Judge (Requires Official RTC Credentials)</option>

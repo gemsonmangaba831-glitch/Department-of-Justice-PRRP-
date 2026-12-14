@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Scale, CheckCircle2, RotateCcw, Lock, Eye, Download } from 'lucide-react';
 import type { CaseRecord, PublicUser } from '../types.ts';
-import { apiFetch, formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import { formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import { localPerformScAction } from '../utils/localDb.ts';
 import { downloadCaseRecordJpeg, downloadCaseRecordText } from '../utils/caseExport.ts';
 
 interface SupremeCourtAppProps {
@@ -64,14 +65,10 @@ export const SupremeCourtApp: React.FC<SupremeCourtAppProps> = ({
     setFeedback(null);
     setBusy(true);
     try {
-      await apiFetch(`/api/cases/${selectedCase.id}/sc-action`, {
-        method: 'POST',
-        token,
-        body: {
-          action,
-          scRulingTitle,
-          scRulingBody,
-        },
+      await localPerformScAction(token, selectedCase.id, {
+        action,
+        scRulingTitle,
+        scRulingBody,
       });
       setScRulingTitle('');
       setScRulingBody('');

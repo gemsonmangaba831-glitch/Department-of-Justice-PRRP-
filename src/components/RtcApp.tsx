@@ -20,7 +20,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { CaseRecord, EvidenceItem, PublicUser } from '../types.ts';
-import { apiFetch, formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import { formatCaseStage, formatTimestamp } from '../utils/api.ts';
+import {
+  localPerformRtcAction,
+  localUpdateRtcSignature,
+} from '../utils/localDb.ts';
 import {
   analyzeHighlightedSentence,
   filterCasesByQuery,
@@ -332,33 +336,29 @@ export const RtcApp: React.FC<RtcAppProps> = ({
     const nextSigned = overrides?.rtcSigned ?? isSigned;
     const nextRotation = overrides?.rtcSignatureRotation ?? signatureRotation;
     try {
-      await apiFetch(`/api/cases/${selectedCase.id}/rtc-signature`, {
-        method: 'PATCH',
-        token,
-        body: {
-          rtcJudgeName: judgeNameDraft.trim() || user.displayName,
-          rtcJudgeTitle: judgeTitleDraft.trim() || 'Presiding Judge, RTC Branch 152',
-          rtcSigned: nextSigned,
-          rtcSignatureRotation: nextRotation,
-          rtcResolutionNotes: (rtcResolutionNotes.trim() || bodyOrderDraft.trim()),
-          docketNumber: docketNumberDraft.trim() || selectedCase.docketNumber,
-          title: caseTitleDraft.trim() || selectedCase.title,
-          complainant: complainantDraft.trim() || selectedCase.complainant,
-          respondent: respondentDraft.trim() || selectedCase.respondent,
-          rtcOrderFormat: {
-            countryLine: countryLineDraft.trim(),
-            regionLine: regionLineDraft.trim(),
-            courtNameLine: courtNameLineDraft.trim(),
-            circuitLine: circuitLineDraft.trim(),
-            branchLine: branchLineDraft.trim(),
-            contactLine: contactLineDraft.trim(),
-            representedByLine: representedByDraft.trim(),
-            documentHeading: documentHeadingDraft.trim(),
-            introParagraph: introParagraphDraft.trim(),
-            forChargeText: forChargeDraft.trim(),
-          },
-          evidenceItems: evidenceItemsDraft,
+      await localUpdateRtcSignature(token, selectedCase.id, {
+        rtcJudgeName: judgeNameDraft.trim() || user.displayName,
+        rtcJudgeTitle: judgeTitleDraft.trim() || 'Presiding Judge, RTC Branch 152',
+        rtcSigned: nextSigned,
+        rtcSignatureRotation: nextRotation,
+        rtcResolutionNotes: (rtcResolutionNotes.trim() || bodyOrderDraft.trim()),
+        docketNumber: docketNumberDraft.trim() || selectedCase.docketNumber,
+        title: caseTitleDraft.trim() || selectedCase.title,
+        complainant: complainantDraft.trim() || selectedCase.complainant,
+        respondent: respondentDraft.trim() || selectedCase.respondent,
+        rtcOrderFormat: {
+          countryLine: countryLineDraft.trim(),
+          regionLine: regionLineDraft.trim(),
+          courtNameLine: courtNameLineDraft.trim(),
+          circuitLine: circuitLineDraft.trim(),
+          branchLine: branchLineDraft.trim(),
+          contactLine: contactLineDraft.trim(),
+          representedByLine: representedByDraft.trim(),
+          documentHeading: documentHeadingDraft.trim(),
+          introParagraph: introParagraphDraft.trim(),
+          forChargeText: forChargeDraft.trim(),
         },
+        evidenceItems: evidenceItemsDraft,
       });
       await onRefreshCases();
       setIsEditingFormat(false);
@@ -385,21 +385,17 @@ export const RtcApp: React.FC<RtcAppProps> = ({
     const effectiveTitle =
       rtcPaperTitle.trim() || `RTC Order — ${selectedCase.docketNumber} (Branch 152)`;
     try {
-      await apiFetch(`/api/cases/${selectedCase.id}/rtc-action`, {
-        method: 'POST',
-        token,
-        body: {
-          action,
-          rtcPaperTitle: effectiveTitle,
-          rtcResolutionNotes:
-            addedCitations.length > 0
-              ? `${rtcResolutionNotes.trim()}\n\n[Additional Cited Provisions: ${addedCitations.join(', ')}]`
-              : rtcResolutionNotes.trim(),
-          rtcJudgeName: judgeNameDraft.trim() || user.displayName,
-          rtcJudgeTitle: judgeTitleDraft.trim() || 'Presiding Judge, RTC Branch 152',
-          rtcSigned: isSigned,
-          rtcSignatureRotation: signatureRotation,
-        },
+      await localPerformRtcAction(token, selectedCase.id, {
+        action,
+        rtcPaperTitle: effectiveTitle,
+        rtcResolutionNotes:
+          addedCitations.length > 0
+            ? `${rtcResolutionNotes.trim()}\n\n[Additional Cited Provisions: ${addedCitations.join(', ')}]`
+            : rtcResolutionNotes.trim(),
+        rtcJudgeName: judgeNameDraft.trim() || user.displayName,
+        rtcJudgeTitle: judgeTitleDraft.trim() || 'Presiding Judge, RTC Branch 152',
+        rtcSigned: isSigned,
+        rtcSignatureRotation: signatureRotation,
       });
       setRtcPaperTitle('');
       setRtcResolutionNotes('');

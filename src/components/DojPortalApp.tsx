@@ -24,7 +24,6 @@ import type {
   DiscordInquiry,
   DojPage,
   PublicUser,
-  UserRole,
 } from '../types.ts';
 import {
   CRIMINAL_CODE_BOOKS,
@@ -37,11 +36,15 @@ import {
   DOJ_ABOUT_TEXT,
 } from '../data/directory.ts';
 import {
-  apiFetch,
   formatCaseStage,
   formatRoleLabel,
   formatTimestamp,
 } from '../utils/api.ts';
+import {
+  localChangeOwnPassword,
+  localCreateInquiry,
+  localEndorseCaseToRtc,
+} from '../utils/localDb.ts';
 import {
   searchCriminalCode,
   filterCasesByQuery,
@@ -54,12 +57,14 @@ import {
   downloadCaseRecordText,
 } from '../utils/caseExport.ts';
 import { SecurityShieldPanel } from './SecurityShieldPanel.tsx';
+import { AdminAccountManager } from './AdminAccountManager.tsx';
 
 interface DojPortalAppProps {
   user: PublicUser;
   token: string;
   activePage: DojPage;
   onNavigate: (page: DojPage) => void;
+  onSessionUpdate?: (nextToken: string, nextUser: PublicUser) => void;
   onLogout: () => void;
   cases: CaseRecord[];
   onRefreshCases: () => Promise<void>;
@@ -73,6 +78,7 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
   token,
   activePage,
   onNavigate,
+  onSessionUpdate,
   onLogout,
   cases,
   onRefreshCases,
@@ -105,19 +111,10 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
   const [showNewCaseForm, setShowNewCaseForm] = useState(false);
   const [caseSearch, setCaseSearch] = useState('');
 
-  // Settings: password change & Admin role management
+  // Settings: password change
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordFeedback, setPasswordFeedback] = useState<string | null>(null);
-
-  const [adminUsers, setAdminUsers] = useState<PublicUser[]>([]);
-  const [adminLoaded, setAdminLoaded] = useState(false);
-  const [adminMessage, setAdminMessage] = useState<string | null>(null);
-  const [newAcctName, setNewAcctName] = useState('');
-  const [newAcctUsername, setNewAcctUsername] = useState('');
-  const [newAcctPassword, setNewAcctPassword] = useState('');
-  const [newAcctRole, setNewAcctRole] = useState<UserRole>('CIDG');
-  const [newAcctBadge, setNewAcctBadge] = useState('');
 
   const filteredRegistryCases = useMemo(
     () => filterCasesByQuery(cases, caseSearch),
@@ -200,16 +197,12 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
     const official =
       DISCORD_CONTACTS.find((o) => o.id === recipientId) || DISCORD_CONTACTS[0];
     try {
-      await apiFetch('/api/inquiries', {
-        method: 'POST',
-        token,
-        body: {
-          recipientOfficialId: official.id,
-          recipientName: `${official.name} (${official.discordUsername})`,
-          subject: inquirySubject,
-          message: inquiryMessage,
-          senderDiscord: user.discordHandle,
-        },
+      await localCreateInquiry(token, {
+        recipientOfficialId: official.id,
+        recipientName: `${official.name} (${official.discordUsername})`,
+        subject: inquirySubject,
+        message: inquiryMessage,
+        senderDiscord: user.discordHandle,
       });
       setInquirySubject('');
       setInquiryMessage('');
@@ -226,11 +219,7 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
     setEndorseBusy(true);
     setEndorseFeedback(null);
     try {
-      await apiFetch(`/api/cases/${caseId}/endorse-rtc`, {
-        method: 'POST',
-        token,
-        body: { endorsementNotes },
-      });
+      await localEndorseCaseToRtc(token, caseId, endorsementNotes);
       setEndorsementNotes('');
       setEndorseFeedback('Case officially endorsed to the Regional Trial Court.');
       await onRefreshCases();
@@ -241,34 +230,16 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
     }
   };
 
-  const loadAdminUsers = async () => {
-    if (user.role !== 'ADMIN') return;
-    try {
-      const res = await apiFetch<{ users: PublicUser[] }>('/api/admin/users', { token });
-      setAdminUsers(res.users);
-      setAdminLoaded(true);
-    } catch {
-      // ignore
-    }
-  };
-
   const handleOpenPage = (page: DojPage) => {
     onNavigate(page);
     setProfileOpen(false);
-    if (page === 'settings' && user.role === 'ADMIN' && !adminLoaded) {
-      void loadAdminUsers();
-    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordFeedback(null);
     try {
-      await apiFetch('/api/auth/change-password', {
-        method: 'POST',
-        token,
-        body: { currentPassword, newPassword },
-      });
+      await localChangeOwnPassword(token, currentPassword, newPassword);
       setCurrentPassword('');
       setNewPassword('');
       setPasswordFeedback('Password updated successfully.');
@@ -277,52 +248,14 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
     }
   };
 
-  const handleRoleChange = async (targetUserId: string, newRole: UserRole) => {
-    setAdminMessage(null);
-    try {
-      await apiFetch(`/api/admin/users/${targetUserId}/role`, {
-        method: 'PATCH',
-        token,
-        body: { role: newRole },
-      });
-      setAdminMessage('Personnel role updated.');
-      await loadAdminUsers();
-    } catch (err) {
-      setAdminMessage(err instanceof Error ? err.message : 'Failed to update role.');
-    }
-  };
-
-  const handleCreateAgencyUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminMessage(null);
-    try {
-      await apiFetch('/api/admin/users', {
-        method: 'POST',
-        token,
-        body: {
-          displayName: newAcctName,
-          username: newAcctUsername,
-          password: newAcctPassword,
-          role: newAcctRole,
-          badgeId: newAcctBadge,
-        },
-      });
-      setNewAcctName('');
-      setNewAcctUsername('');
-      setNewAcctPassword('');
-      setNewAcctBadge('');
-      setAdminMessage('New personnel account created.');
-      await loadAdminUsers();
-    } catch (err) {
-      setAdminMessage(err instanceof Error ? err.message : 'Failed to create account.');
-    }
-  };
-
   const navItems: Array<{ id: DojPage; label: string }> = [
     { id: 'chain_of_command', label: 'CHAIN OF COMMAND' },
     { id: 'constitution', label: 'CONSTITUTION' },
     { id: 'about', label: 'ABOUT' },
     { id: 'contact', label: 'CONTACT' },
+    ...(user.role === 'ADMIN'
+      ? [{ id: 'account_manager' as DojPage, label: 'ACCOUNT MANAGER' }]
+      : []),
   ];
 
   return (
@@ -411,6 +344,16 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
                       <Settings className="w-4 h-4 text-stone-500" />
                       <span>Settings</span>
                     </button>
+                    {user.role === 'ADMIN' && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPage('account_manager')}
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#132B5B] hover:bg-[#FCF9F2] text-left"
+                      >
+                        <Users className="w-4 h-4 text-[#132B5B]" />
+                        <span>Admin Account Manager</span>
+                      </button>
+                    )}
                     <div className="my-1 border-t border-stone-100" />
                     <button
                       type="button"
@@ -1558,136 +1501,26 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
 
             {/* Admin Personnel & Role Management */}
             {user.role === 'ADMIN' ? (
-              <div className="p-6 rounded-lg border border-stone-200 bg-white space-y-6">
-                <div className="flex items-center justify-between gap-4 border-b border-stone-200 pb-4">
-                  <div>
-                    <h3 className="font-serif text-xl font-semibold text-stone-900 flex items-center gap-2">
-                      <Users className="w-5 h-5 text-[#132B5B]" />
-                      <span>Personnel Role & Agency Clearance Control</span>
-                    </h3>
-                    <p className="text-xs text-stone-600 mt-0.5">
-                      Assign CIDG, Regional Trial Court, Supreme Court, or DOJ roles to authorized
-                      personnel.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={loadAdminUsers}
-                    className="px-3 py-1.5 text-xs font-medium border border-stone-300 rounded-md hover:bg-stone-50"
-                  >
-                    Refresh Roster
-                  </button>
+              <div className="p-6 rounded-lg border border-stone-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-stone-900 flex items-center gap-2">
+                    <Users className="w-5 h-5 text-[#132B5B]" />
+                    <span>Admin Account &amp; Role Manager</span>
+                  </h3>
+                  <p className="text-xs text-stone-600 mt-1">
+                    Add, edit, reset passwords, delete accounts, or change agency roles (RTC, DOJ,
+                    Supreme Court, CIDG, Admin, Citizen) stored in this workstation.
+                  </p>
                 </div>
-
-                {adminMessage && (
-                  <div className="p-3 rounded-lg border border-stone-200 bg-[#FAF6EE] text-xs text-stone-800">
-                    {adminMessage}
-                  </div>
-                )}
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-stone-500">
-                        <th className="py-2 pr-4 font-semibold">Personnel</th>
-                        <th className="py-2 pr-4 font-semibold">Username</th>
-                        <th className="py-2 pr-4 font-semibold">Badge</th>
-                        <th className="py-2 font-semibold">Assigned Agency Role</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                      {adminUsers.map((u) => (
-                        <tr key={u.id}>
-                          <td className="py-2.5 pr-4 font-medium text-stone-900">{u.displayName}</td>
-                          <td className="py-2.5 pr-4 font-mono text-stone-600">{u.username}</td>
-                          <td className="py-2.5 pr-4 font-mono text-stone-600">{u.badgeId}</td>
-                          <td className="py-2.5">
-                            <select
-                              value={u.role}
-                              onChange={(e) => handleRoleChange(u.id, e.target.value as UserRole)}
-                              className="px-2.5 py-1 text-xs border border-stone-300 rounded bg-white"
-                            >
-                              <option value="CITIZEN">Citizen / Visitor</option>
-                              <option value="CIDG">CIDG Personnel</option>
-                              <option value="DOJ">DOJ Prosecutor</option>
-                              <option value="RTC">Regional Trial Court</option>
-                              <option value="SUPREME_COURT">Supreme Court</option>
-                              <option value="ADMIN">System Administrator</option>
-                            </select>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <form
-                  onSubmit={handleCreateAgencyUser}
-                  className="pt-4 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+                <button
+                  type="button"
+                  onClick={() => handleOpenPage('account_manager')}
+                  className="px-4 py-2 text-xs font-medium bg-[#132B5B] hover:bg-[#0E2147] text-white rounded-lg inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <div>
-                    <label className="block text-[11px] font-medium text-stone-600 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newAcctName}
-                      onChange={(e) => setNewAcctName(e.target.value)}
-                      placeholder="Agent P. Cruz"
-                      className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-stone-600 mb-1">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newAcctUsername}
-                      onChange={(e) => setNewAcctUsername(e.target.value)}
-                      placeholder="agent.cruz"
-                      className="w-full px-2.5 py-1.5 text-xs font-mono border border-stone-300 rounded"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-stone-600 mb-1">
-                      Password
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={newAcctPassword}
-                      onChange={(e) => setNewAcctPassword(e.target.value)}
-                      placeholder="Min 6 chars"
-                      className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-stone-600 mb-1">
-                      Role
-                    </label>
-                    <select
-                      value={newAcctRole}
-                      onChange={(e) => setNewAcctRole(e.target.value as UserRole)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded bg-white"
-                    >
-                      <option value="CIDG">CIDG Personnel</option>
-                      <option value="RTC">Regional Trial Court</option>
-                      <option value="SUPREME_COURT">Supreme Court</option>
-                      <option value="DOJ">DOJ Prosecutor</option>
-                      <option value="CITIZEN">Citizen / Visitor</option>
-                    </select>
-                  </div>
-                  <button
-                    type="submit"
-                    className="px-3 py-1.5 text-xs font-medium bg-[#132B5B] hover:bg-[#0E2147] text-white rounded whitespace-nowrap"
-                  >
-                    Add Personnel
-                  </button>
-                </form>
+                  <Users className="w-4 h-4" />
+                  <span>Open Account Manager</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             ) : (
               <div className="p-5 rounded-lg border border-stone-200 bg-[#FAF6EE] flex items-center gap-3 text-xs text-stone-700">
@@ -1702,6 +1535,16 @@ export const DojPortalApp: React.FC<DojPortalAppProps> = ({
             {(user.role === 'ADMIN' || user.username === 'doj#prrp') && (
               <SecurityShieldPanel user={user} token={token} />
             )}
+          </section>
+        )}
+
+        {activePage === 'account_manager' && user.role === 'ADMIN' && (
+          <section className="max-w-6xl mx-auto px-6 py-10">
+            <AdminAccountManager
+              user={user}
+              token={token}
+              onSessionUpdate={onSessionUpdate}
+            />
           </section>
         )}
       </main>

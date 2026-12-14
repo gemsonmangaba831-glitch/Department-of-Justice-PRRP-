@@ -27,7 +27,8 @@ import type {
   PublicUser,
   RtcOrderDocument,
 } from '../types.ts';
-import { apiFetch, formatRoleLabel } from '../utils/api.ts';
+import { formatRoleLabel } from '../utils/api.ts';
+import { localSwitchDojScRole } from '../utils/localDb.ts';
 import { DojSeal } from './DojSeal.tsx';
 import { DojPortalApp } from './DojPortalApp.tsx';
 import { CidgApp } from './CidgApp.tsx';
@@ -274,11 +275,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     if (user.username !== 'doj#prrp' || user.role === targetRole || switchingRole) return;
     setSwitchingRole(true);
     try {
-      const res = await apiFetch<{ token: string; user: PublicUser }>('/api/auth/switch-role', {
-        method: 'POST',
-        token,
-        body: { role: targetRole },
-      });
+      const res = await localSwitchDojScRole(token, targetRole);
       onSessionUpdate(res.token, res.user);
     } catch (err) {
       setAccessModal({
@@ -509,6 +506,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           token={token}
           activePage={dojPage}
           onNavigate={setDojPage}
+          onSessionUpdate={onSessionUpdate}
           onLogout={onLogout}
           cases={cases}
           onRefreshCases={onRefreshCases}
@@ -751,6 +749,18 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         icon: <Settings className="w-7 h-7" />,
         onPress: () => launchApp('doj', 'settings'),
       },
+      ...(user.role === 'ADMIN'
+        ? [
+            {
+              id: 'm-accounts',
+              label: 'Accounts',
+              iconBg: 'bg-[#132B5B]',
+              iconColor: 'text-amber-300',
+              icon: <Users className="w-7 h-7" />,
+              onPress: () => launchApp('doj', 'account_manager'),
+            },
+          ]
+        : []),
       {
         id: 'm-switch',
         label: 'Switch User',
@@ -1077,6 +1087,21 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                   DOJ Discord
                 </span>
               </a>
+
+              {user.role === 'ADMIN' && (
+                <button
+                  type="button"
+                  onClick={() => launchApp('doj', 'account_manager')}
+                  className="group w-28 p-2.5 rounded-lg hover:bg-stone-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#132B5B] transition-colors flex flex-col items-center text-center"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-[#132B5B] border border-amber-500/40 shadow-sm flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform text-amber-300">
+                    <Users className="w-7 h-7" />
+                  </div>
+                  <span className="text-xs font-semibold text-stone-900 leading-tight">
+                    Account Manager
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Desktop Welcome Card when no window is visible */}
@@ -1106,6 +1131,15 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                   >
                     Open Department of Justice
                   </button>
+                  {user.role === 'ADMIN' && (
+                    <button
+                      type="button"
+                      onClick={() => launchApp('doj', 'account_manager')}
+                      className="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Admin Account Manager
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={onLogout}

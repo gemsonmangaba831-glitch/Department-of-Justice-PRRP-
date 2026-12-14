@@ -25,7 +25,12 @@ import type {
   RtcOrderDocument,
   RtcOrderType,
 } from '../types.ts';
-import { apiFetch, formatTimestamp } from '../utils/api.ts';
+import { formatTimestamp } from '../utils/api.ts';
+import {
+  localCreateRtcOrder,
+  localDeleteRtcOrder,
+  localUpdateRtcOrder,
+} from '../utils/localDb.ts';
 import {
   buildRtcOrderParagraphs,
   downloadRtcOrderJpeg,
@@ -322,26 +327,22 @@ export const RtcOrderApp: React.FC<RtcOrderAppProps> = ({
 
     try {
       if (isNewDraft || draft.id.startsWith('draft-')) {
-        const res = await apiFetch<{ order: RtcOrderDocument }>('/api/rtc-orders', {
-          method: 'POST',
+        const order = await localCreateRtcOrder(
           token,
-          body: payload,
-        });
+          payload as unknown as Record<string, unknown>
+        );
         setIsNewDraft(false);
-        setSelectedOrderId(res.order.id);
-        setDraft(JSON.parse(JSON.stringify(res.order)) as RtcOrderDocument);
+        setSelectedOrderId(order.id);
+        setDraft(JSON.parse(JSON.stringify(order)) as RtcOrderDocument);
         await onRefreshOrders();
         setFeedback({ type: 'ok', text: 'Document saved and published for download.' });
       } else {
-        const res = await apiFetch<{ order: RtcOrderDocument }>(
-          `/api/rtc-orders/${draft.id}`,
-          {
-            method: 'PATCH',
-            token,
-            body: payload,
-          }
+        const order = await localUpdateRtcOrder(
+          token,
+          draft.id,
+          payload as unknown as Record<string, unknown>
         );
-        setDraft(JSON.parse(JSON.stringify(res.order)) as RtcOrderDocument);
+        setDraft(JSON.parse(JSON.stringify(order)) as RtcOrderDocument);
         await onRefreshOrders();
         setFeedback({ type: 'ok', text: 'Document changes and signature saved.' });
       }
@@ -389,10 +390,7 @@ export const RtcOrderApp: React.FC<RtcOrderAppProps> = ({
     setDeleting(true);
     setFeedback(null);
     try {
-      await apiFetch<{ ok: boolean }>(`/api/rtc-orders/${draft.id}`, {
-        method: 'DELETE',
-        token,
-      });
+      await localDeleteRtcOrder(token, draft.id);
       setSelectedOrderId(null);
       setDraft(null);
       await onRefreshOrders();

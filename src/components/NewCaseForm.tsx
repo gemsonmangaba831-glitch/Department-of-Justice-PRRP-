@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Send, Search, Plus, X, Sparkles, Trash2 } from 'lucide-react';
 import type { CaseRecord, EvidenceItem, PublicUser } from '../types.ts';
 import { ALL_CRIMINAL_CODE_SECTIONS } from '../data/criminalCode.ts';
-import { apiFetch } from '../utils/api.ts';
+import { localCreateCase } from '../utils/localDb.ts';
 import { searchCriminalCode } from '../utils/legalAnalyzer.ts';
 
 interface NewCaseFormProps {
@@ -179,24 +179,20 @@ export const NewCaseForm: React.FC<NewCaseFormProps> = ({
       }))
       .filter((item) => item.description.length > 0 || item.purpose.length > 0);
     try {
-      const res = await apiFetch<{ caseRecord: CaseRecord }>('/api/cases', {
-        method: 'POST',
-        token,
-        body: {
-          criminalCaseNo,
-          title,
-          complainant,
-          respondent,
-          incidentDate,
-          incidentLocation,
-          citedSections: finalCitedSections,
-          cidgPaperTitle,
-          cidgReportBody,
-          evidenceSummary,
-          evidenceItems: filledEvidence,
-          destination,
-          caseListingOnly,
-        },
+      const created = await localCreateCase(token, {
+        criminalCaseNo,
+        title,
+        complainant,
+        respondent,
+        incidentDate,
+        incidentLocation,
+        citedSections: finalCitedSections,
+        cidgPaperTitle,
+        cidgReportBody,
+        evidenceSummary,
+        evidenceItems: filledEvidence,
+        destination,
+        caseListingOnly,
       });
       setCriminalCaseNo('');
       setTitle('');
@@ -211,7 +207,7 @@ export const NewCaseForm: React.FC<NewCaseFormProps> = ({
       setCustomCaseInput('');
       autoConnectedRef.current.clear();
       manuallyRemovedRef.current.clear();
-      await onSubmitted(res.caseRecord);
+      await onSubmitted(created);
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : 'Unable to submit case filing.');
     } finally {

@@ -225,4 +225,5 @@ export type DojPage =
   | 'about'
   | 'contact'
   | 'case_record'
+  | 'account_manager'
   | 'settings';

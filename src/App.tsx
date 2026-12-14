@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CaseRecord, DiscordInquiry, PublicUser, RtcOrderDocument } from './types.ts';
-import { apiFetch } from './utils/api.ts';
+import {
+  localListCases,
+  localListInquiries,
+  localListRtcOrders,
+} from './utils/localDb.ts';
 import { LoginScreen } from './components/LoginScreen.tsx';
 import { DesktopShell } from './components/DesktopShell.tsx';
 import { PortalEntrance } from './components/PortalEntrance.tsx';
@@ -12,7 +16,7 @@ import {
 } from './utils/deviceSecurity.ts';
 
 export default function App() {
-  // Keep Bearer token strictly in React memory (never localStorage/sessionStorage)
+  // Keep session token in React memory
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
   const [cases, setCases] = useState<CaseRecord[]>([]);
@@ -41,8 +45,8 @@ export default function App() {
   const refreshCases = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await apiFetch<{ cases: CaseRecord[] }>('/api/cases', { token });
-      setCases(res.cases || []);
+      const list = await localListCases(token);
+      setCases(list);
     } catch {
       // ignore transient errors
     }
@@ -51,10 +55,8 @@ export default function App() {
   const refreshInquiries = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await apiFetch<{ inquiries: DiscordInquiry[] }>('/api/inquiries', {
-        token,
-      });
-      setInquiries(res.inquiries || []);
+      const list = await localListInquiries(token);
+      setInquiries(list);
     } catch {
       // ignore
     }
@@ -63,8 +65,8 @@ export default function App() {
   const refreshRtcOrders = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await apiFetch<{ orders: RtcOrderDocument[] }>('/api/rtc-orders', { token });
-      setRtcOrders(res.orders || []);
+      const list = await localListRtcOrders(token);
+      setRtcOrders(list);
     } catch {
       // ignore
     }
